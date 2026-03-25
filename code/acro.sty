@@ -4435,7 +4435,7 @@
 % #1: id
 % #2: property
 % #3: text
-\cs_new_protected:Npn \__acro_make_link:nnn #1#2#3
+\cs_set_protected:Npn \__acro_make_link:nnn #1#2#3
   {
     \acro_if_short:nTF {#2}
       {
@@ -4453,6 +4453,7 @@
           {
             \bool_if:NTF \l__acro_list_bool
               {
+                % Standard target used when printing the list
                 \__acro_hyper_target:en
                   {
                     acro : #1
@@ -4464,14 +4465,16 @@
                   {#3}
               }
               {
-                \__acro_hyper_link:en
-                  {
-                    acro : #1
-                    \bool_if:NT \l__acro_usage_local_bool
-                      { : \int_use:N \g_acro_barrier_int }
-                  }
-                  { \phantom {#3} }
-                \__acro_color_link:n { \hbox_overlap_left:n {#3} }
+                % --- MODIFIED SECTION ---
+                % We call the hyperref link directly on #3 instead of using the 
+                % phantom/hbox-overlap method. This enables natural line breaking.
+                \hyperlink 
+                  { 
+                    acro : #1 
+                    \bool_if:NT \l__acro_usage_local_bool 
+                      { : \int_use:N \g_acro_barrier_int } 
+                  } 
+                  { \__acro_color_link:n {#3} }
               }
           }
           {#3}
